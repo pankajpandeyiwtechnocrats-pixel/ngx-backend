@@ -61,3 +61,31 @@ export const createDeposit = async (req: Request, res: Response) => {
     })
   }
 }
+
+
+
+export const getMyTransactions = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" })
+    }
+
+    const transactions = await Transaction.find({
+      userId: req.user.id,
+    })
+      .sort({ createdAt: -1 }) // latest first
+      .lean()
+
+    return res.status(200).json({
+      transactions,
+    })
+  } catch (error) {
+    console.error("GET TRANSACTIONS ERROR:", error)
+    return res.status(500).json({
+      message: "Failed to fetch transactions",
+    })
+  }
+}
